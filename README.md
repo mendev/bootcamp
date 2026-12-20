@@ -20,10 +20,11 @@ The courses are written with Claude, reviewed by a person, and kept in this repo
 
 | Course | Folder | Kind | Labs run on | Cloud cost | Length |
 |---|---|---|---|---|---|
-| Terragrunt 1.x with Terraform | [`terragrunt/`](terragrunt/) | Hands-on | Mac (LocalStack, k3d) + AWS sandbox | A few dollars | 3–4 days |
-| GitHub Actions for CI/CD | [`github-actions/`](github-actions/) | Hands-on | GitHub + Mac (k3d, ARC, Argo CD) + AWS sandbox | Cents | 4–5 days part-time |
-| Security Service Edge and HPE Aruba Networking SSE | [`sse/`](sse/) | Conceptual overview | — (NotebookLM only) | None | 4–6 hours |
-| IPSec VPN | [`ipsec-vpn/`](ipsec-vpn/) | Hands-on | Mac (Docker, strongSwan, Wireshark) | None | 3–4 days part-time |
+| Terragrunt 1.x with Terraform | [`terragrunt-tutorial/`](terragrunt-tutorial/) | Hands-on | Mac (LocalStack, k3d) + AWS sandbox | A few dollars | 3–4 days |
+| GitHub Actions for CI/CD | [`github_actions-tutorial/`](github_actions-tutorial/) | Hands-on | GitHub + Mac (k3d, ARC, Argo CD) + AWS sandbox | Cents | 4–5 days part-time |
+| Introduction to Security Service Edge | — | Conceptual overview | — (NotebookLM only) | None | *planned* |
+| IPSec VPN | [`ipsec-course/`](ipsec-course/) | Hands-on | Mac (Docker, strongSwan, Wireshark) | None | 3–4 days part-time |
+| AI-Assisted Development with Claude Code | [`ai-assisted-dev/`](ai-assisted-dev/) | Hands-on (developers and QA) | Your computer (macOS, Linux, Windows via WSL) + GitHub | None (needs a Claude account with Claude Code) | 3 days part-time |
 | Argo CD + Argo Workflows | — | Hands-on | Mac (k3d) | — | *planned* |
 
 > Adjust the folder names in this table if yours differ.
@@ -32,6 +33,7 @@ The courses are written with Claude, reviewed by a person, and kept in this repo
 
 | Order | Course | Why |
 |---|---|---|
+| Start here (developers, QA) | AI-Assisted Development | For colleagues who are not DevOps engineers; no cloud needed |
 | Alongside | SSE, IPSec VPN | No cloud account needed; listen to the SSE course at any time |
 | 1 | Terragrunt | Sets up the AWS sandbox account and IaC habits |
 | 2 | GitHub Actions | CI, images, OIDC to AWS, first look at Argo CD |

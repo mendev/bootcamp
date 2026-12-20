@@ -631,7 +631,7 @@ Traffic must reach the SSE cloud. There are four common on-ramps:
 
 1. **Endpoint agent** — software on the device tunnels selected traffic to the nearest point of presence (PoP).
 2. **Agentless browser access** — users reach private applications through a browser.
-3. **Site tunnels — IPsec or GRE.** A branch firewall, router or SD-WAN appliance builds tunnels to the SSE cloud and sends all or selected site traffic. This protects every device at the site, including printers, cameras and other IoT devices that cannot run an agent. HPE Aruba Networking EdgeConnect SD-WAN, for example, builds automated tunnels to HPE Aruba Networking SSE and to third-party SSE clouds.
+3. **Site tunnels — IPsec or GRE.** A branch firewall, router or SD-WAN appliance builds tunnels to the SSE cloud and sends all or selected site traffic. This protects every device at the site, including printers, cameras and other IoT devices that cannot run an agent. Many SD-WAN products (for example from Cisco, Fortinet, Palo Alto Networks or VMware) can build these tunnels to one or more SSE clouds automatically, and SSE providers (for example Zscaler, Netskope or Cloudflare) publish IPsec parameters for generic routers and firewalls.
 4. **Application connectors** — lightweight software near private applications that dials out to the SSE cloud, so no inbound firewall rules are needed.
 
 The IPsec concepts in this course map directly onto SSE site tunnels:
