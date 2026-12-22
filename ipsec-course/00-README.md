@@ -85,4 +85,4 @@ Content is current as of **December 2026**.
 - RFC 4301 (architecture), RFC 4302 (AH), RFC 4303 (ESP), RFC 7296 (IKEv2), RFC 2409 (IKEv1), RFC 3947/3948 (NAT-T), RFC 4555 (MOBIKE), RFC 8221 and RFC 8247 (algorithms), RFC 9242 and RFC 9370 (intermediate exchange, multiple key exchanges), RFC 9329 (TCP encapsulation), RFC 9347 (IP-TFS).
 - strongSwan documentation (docs.strongswan.org): swanctl.conf reference, route-based VPNs, kernel modules, release notes for 6.0.x and 6.1.0.
 - Alpine Linux package index (strongSwan versions per release).
-- The SSE course in this series, for SSE on-ramps and EdgeConnect site tunnels.
+- The SSE course in this series, for SSE on-ramps and SD-WAN site tunnels.
