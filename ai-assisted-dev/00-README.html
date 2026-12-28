@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI-Assisted Development Course Guide</title>
+<meta name="claude:search" content="A slide-deck guide to the AI-Assisted Development with Claude Code bootcamp course for developers and QA engineers. Step through slides on the workflow, the sample app, modules, path, examples, drill tracks and the career thread, or read them as one page. A clean presentation with tables; also called a course overview or syllabus.">
+<meta name="description" content="Slide guide to the AI-Assisted Development with Claude Code course: workflow, sample app, modules, path, examples, drill tracks and career thread.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#f4f6f9;--surface:#ffffff;--fg:#141922;--muted:#586275;--line:#dce1e9;--code:#eceff4;--accent:#0e7385;--on-accent:#ffffff;
+--display:"Space Grotesk",system-ui,sans-serif;--body:"Inter",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0e1116;--surface:#161a21;--fg:#e6e9ef;--muted:#9aa3b3;--line:#2a313c;--code:#1c212a;--accent:#5fd3e3;--on-accent:#0e1116;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1116;--surface:#161a21;--fg:#e6e9ef;--muted:#9aa3b3;--line:#2a313c;--code:#1c212a;--accent:#5fd3e3;--on-accent:#0e1116;color-scheme:dark}
+html{height:100%;box-sizing:border-box}*,*::before,*::after{box-sizing:inherit}[hidden]{display:none!important}
+body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--body);display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.bar{display:flex;align-items:center;gap:12px;padding-block:12px;border-bottom:1px solid var(--line);max-width:1120px;width:100%;margin:0 auto}
+.bar .course{font:600 13px/1.2 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .course b{color:var(--accent);font-weight:600}
+button{font:500 14px var(--body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;min-height:36px}
+button:hover{border-color:var(--accent)}button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stage{overflow:auto;min-height:0;max-width:1120px;width:100%;margin:0 auto}
+.slide{display:none;padding-block:clamp(24px,5vh,56px);min-height:100%;flex-direction:column;justify-content:center;gap:22px}
+.slide.active{display:flex}body.all .slide{display:flex;min-height:auto;border-bottom:1px solid var(--line)}body.all .nav .step{visibility:hidden}
+.eyebrow{font:600 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1;overflow-wrap:break-word}
+h1{font-size:clamp(34px,6vw,64px);font-weight:700;letter-spacing:-.02em}h2{font-size:clamp(26px,3.6vw,40px);font-weight:600;letter-spacing:-.01em}h3{font-size:18px;font-weight:600}
+p{margin:0;max-width:68ch}.lead{font-size:clamp(17px,2vw,20px);color:var(--muted)}.muted{color:var(--muted)}
+code,.mono{font-family:var(--mono);font-size:.88em}p code,li code,td code{background:var(--code);padding:1px 5px;border-radius:4px}
+.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:32px;align-items:start}.cols>*{min-width:0}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0}
+.facts div{background:var(--surface);padding:12px 14px}.facts dt{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.facts dd{margin:2px 0 0;font-weight:500}
+pre{margin:0;background:var(--code);border-radius:10px;padding:16px 18px;overflow-x:auto;font:13px/1.55 var(--mono);color:var(--fg)}pre .c{color:var(--muted)}pre .a{color:var(--accent);font-weight:600}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;background:var(--code)}
+th,td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}td:first-child{white-space:nowrap;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.grid>div{border-top:2px solid var(--accent);padding-top:10px;min-width:0}.grid p{font-size:15px;color:var(--muted)}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:14px;align-items:start}
+ol.steps li::before{content:counter(s);font:700 15px/36px var(--display);text-align:center;width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--on-accent)}
+ol.steps li>div{padding-top:6px;min-width:0}
+ul.plain{margin:0;padding-left:20px;display:grid;gap:8px;max-width:72ch}ul.plain li::marker{color:var(--accent)}
+.prompt{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:14px 16px;display:grid;gap:10px}
+.prompt q{font-style:italic;quotes:none}.prompt .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.note{border-left:3px solid var(--accent);padding:4px 0 4px 16px;max-width:72ch}
+.series{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.series div{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--surface);display:grid;gap:6px;align-content:start;min-width:0}
+.series div.here{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.series .tag{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.series .here .tag{color:var(--accent)}.series p{font-size:14px;color:var(--muted)}
+.nav{display:flex;align-items:center;gap:10px;padding-block:10px 12px;border-top:1px solid var(--line);max-width:1120px;width:100%;margin:0 auto}
+.nav .count{font:500 13px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums;min-width:56px;text-align:center}
+.nav .title{flex:1;min-width:0;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.progress{height:3px;background:var(--line);border-radius:2px;overflow:hidden;max-width:1120px;width:100%;margin:0 auto}
+.progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.outline{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 70%,transparent);display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));z-index:20}
+.outline .box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;width:min(520px,100%);max-height:80vh;overflow:auto;display:grid;gap:4px}
+.outline .box button{text-align:left;border:0;display:flex;gap:12px}.outline .box button span{font-family:var(--mono);color:var(--muted);min-width:22px}
+.outline .box button[aria-current="true"]{color:var(--accent)}
+@media (max-width:760px){.cols{grid-template-columns:1fr}.nav .title,.nav .hint{display:none}.slide{justify-content:flex-start}}
+@media (max-width:420px){.facts{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<header class="bar"><div class="course"><b>AI-Assisted Development</b> · course guide</div>
+<button type="button" id="open-outline">Contents</button><button type="button" id="mode">Read all</button></header>
+<main class="stage">
+<section class="slide" data-title="AI-Assisted Development with Claude Code"><div class="eyebrow">Course guide</div><div class="cols"><div style="display:grid;gap:20px"><h1>AI-Assisted Development with Claude Code</h1><p class="lead">A hands-on course for experienced back-end, front-end and full-stack developers and QA engineers: work with a coding agent the way strong teams do, on a real TypeScript app, and leave with a portfolio and interview stories.</p><dl class="facts"><div><dt>Duration</dt><dd>About 3 days part-time</dd></div><div><dt>For</dt><dd>Developers and QA engineers</dd></div><div><dt>Runs on</dt><dd>Your computer · macOS, Linux, Windows (WSL)</dd></div><div><dt>Needs</dt><dd>A Claude account with Claude Code</dd></div></dl></div><pre>ai-assisted-dev/
+├── 00-README.md
+├── 01-background.md          <span class="c"># NotebookLM source</span>
+├── 02-lab-setup.md
+├── 03-how-tos.md             <span class="c"># Part A + 22 recipes</span>
+├── 04-examples.md            <span class="c"># 8 scenarios</span>
+├── 05-drills.md              <span class="c"># 14 drills + capstone</span>
+├── 06-solutions.md
+├── 07-notebooklm-prompts.md
+└── starter/team-tasks/       <span class="c"># the sample app</span></pre></div></section><section class="slide" data-title="The workflow"><div class="eyebrow">Background §4</div><h2>The workflow you will practise</h2><ol class="steps"><li><div><b>Explore</b> — ask questions; the agent reads and summarizes, changes nothing.</div></li><li><div><b>Plan</b> — review the proposed steps in plan mode (<code>Shift+Tab</code>); correct the design.</div></li><li><div><b>Implement</b> — small steps you can follow.</div></li><li><div><b>Verify</b> — type check, unit tests, end-to-end tests, the running app.</div></li><li><div><b>Review</b> — read the diff like a colleague's pull request; a reviewer subagent gives a second opinion.</div></li><li><div><b>Commit</b> — clear messages, small pull requests, a human merges.</div></li></ol><p class="note">One rule runs through the course: <b>ask before deciding anything unclear</b> — and you own every line that is merged.</p></section><section class="slide" data-title="The sample app"><div class="eyebrow">02-lab-setup.md</div><h2>Team Tasks: the app you work on</h2><div class="cols"><pre>team-tasks/
+├── api/    <span class="c"># Fastify + TypeScript, Vitest (app.inject)</span>
+├── web/    <span class="c"># React + Vite, Vitest</span>
+├── e2e/    <span class="c"># Playwright + playwright-bdd (Gherkin)</span>
+│   ├── features/  steps/  tests/
+├── .claude/        <span class="c"># you add: settings, skills, agents, hooks</span>
+└── CLAUDE.md       <span class="c"># you write it in How-to A2</span></pre><ul class="plain"><li>One language for everyone: TypeScript from API to tests.</li><li>Small enough to read in an hour, real enough for features, bugs, refactors and CI.</li><li>It becomes your public <b>portfolio repository</b>: every example is a branch and a pull request.</li></ul></div></section><section class="slide" data-title="What the course covers"><div class="eyebrow">Scope</div><h2>What the course covers</h2><div class="grid"><div><h3>How agents work</h3><p>The agentic loop, the context window, strengths and failure modes.</p></div><div><h3>Context engineering</h3><p>CLAUDE.md, skills, subagents, hooks, MCP and plugins — and when to use which.</p></div><div><h3>Safety</h3><p>Permission modes and rules, secrets, prompt injection, checking dependencies.</p></div><div><h3>Testing</h3><p>TDD with an agent and how to prevent test gaming.</p></div><div><h3>QA track</h3><p>Acceptance criteria → Gherkin → Playwright; flaky tests; exploratory testing via MCP.</p></div><div><h3>Debugging and review</h3><p>Reproduce first, root cause, reviewer subagents, PR hygiene.</p></div><div><h3>CI</h3><p>Headless <code>claude -p</code> and the Claude Code GitHub Action.</p></div><div><h3>Job search</h3><p>Portfolio evidence, STAR stories, the questions interviewers ask.</p></div></div></section><section class="slide" data-title="The modules"><div class="eyebrow">Files</div><h2>The modules</h2><div class="tbl"><table><thead><tr><th>File</th><th>Module</th><th>Use it for</th></tr></thead><tbody><tr><td><code>01-background.md</code></td><td>Technical background</td><td>Theory; upload to NotebookLM</td></tr><tr><td><code>02-lab-setup.md</code></td><td>Lab setup</td><td>Claude Code, Node.js, the sample app, smoke test</td></tr><tr><td><code>03-how-tos.md</code></td><td>How-tos</td><td>Part A: first session. Part B: 22 recipes</td></tr><tr><td><code>04-examples.md</code></td><td>Worked examples</td><td>8 scenarios with prompts and review checklists</td></tr><tr><td><code>05-drills.md</code></td><td>Learning tasks</td><td>14 drills in tracks, plus a capstone</td></tr><tr><td><code>06-solutions.md</code></td><td>Model solutions</td><td>Prompts, reference code, review points</td></tr><tr><td><code>07-notebooklm-prompts.md</code></td><td>NotebookLM prompts</td><td>Including QA, developer and interview-coaching audio</td></tr></tbody></table></div></section><section class="slide" data-title="Suggested path"><div class="eyebrow">About 3 days part-time</div><h2>Suggested path</h2><div class="tbl"><table><thead><tr><th>Day</th><th>Read</th><th>Do</th></tr></thead><tbody><tr><td>1</td><td>Background §1–§6</td><td>Lab setup; How-tos Part A; recipes B1–B9; Examples 1–2</td></tr><tr><td>2</td><td>Background §7–§10</td><td>Examples 3–6 (QA: 3, 4, 6 first; developers: 4, 5, 7); drills in your track</td></tr><tr><td>3</td><td>Background §11–§14</td><td>Example 8; Block E drills; capstone and interview pack</td></tr></tbody></table></div></section><section class="slide" data-title="The eight examples"><div class="eyebrow">04-examples.md</div><h2>The eight examples</h2><div class="tbl"><table><thead><tr><th>#</th><th>Example</th><th>Track</th></tr></thead><tbody><tr><td>1</td><td>A feature end to end with plan mode</td><td>BE + FE</td></tr><tr><td>2</td><td>Test-driven development with an agent</td><td>BE + FE</td></tr><tr><td>3</td><td>Acceptance criteria → Gherkin → Playwright</td><td>QA</td></tr><tr><td>4</td><td>Reproduce and fix a reported bug</td><td>All</td></tr><tr><td>5</td><td>Skills and subagents</td><td>All</td></tr><tr><td>6</td><td>Hooks and exploratory testing through MCP</td><td>QA + All</td></tr><tr><td>7</td><td>Refactor safely behind tests</td><td>BE</td></tr><tr><td>8</td><td>Claude in CI with GitHub Actions</td><td>All</td></tr></tbody></table></div></section><section class="slide" data-title="Drill tracks"><div class="eyebrow">05-drills.md</div><h2>Drill tracks</h2><div class="tbl"><table><thead><tr><th>Block</th><th>Drills</th><th>Examples</th></tr></thead><tbody><tr><td>A · Working with the agent (all)</td><td>1–3</td><td>Vague vs specific prompts, teaching a rule, secrets audit</td></tr><tr><td>B · Back end</td><td>4–5</td><td>Bulk update test-first, optimistic locking</td></tr><tr><td>C · Front end</td><td>6–7</td><td>Accessibility pass, double submit</td></tr><tr><td>D · Quality engineering</td><td>8–10</td><td>Boundary values in Gherkin, a flaky test, a test plan</td></tr><tr><td>E · Agent engineering (all)</td><td>11–14</td><td>Your own skill, a type-check hook, headless script, issue → PR</td></tr></tbody></table></div><p class="muted">Minimum: Block A, your own track, and Block E. Capstone: labels end to end plus an interview pack.</p></section><section class="slide" data-title="Career thread"><div class="eyebrow">Background §14</div><h2>The career thread</h2><div class="cols"><div style="display:grid;gap:12px"><ul class="plain"><li>Every module ends with a <b>Career corner</b>; every drill has a <b>career angle</b>.</li><li>Your repository shows a real <code>CLAUDE.md</code>, skills, subagents, hooks and an AI review workflow.</li><li>Pull requests show tests first, review comments and fixes.</li><li>The capstone produces three STAR stories and answers to common interview questions.</li></ul></div><div class="tbl"><table><thead><tr><th>Interview question</th><th>Prepared by</th></tr></thead><tbody><tr><td>How do you use AI tools day to day?</td><td>Part A, Example 1</td></tr><tr><td>How do you keep AI code correct and secure?</td><td>Examples 2, 4, 6; Drill 3</td></tr><tr><td>When do you not use an agent?</td><td>Background §3, §14</td></tr><tr><td>How would you introduce it to a team?</td><td>Examples 5, 8; Drill 14</td></tr><tr><td>(QA) How can AI help testing?</td><td>Examples 3, 6; Drills 8–10</td></tr></tbody></table></div></div></section><section class="slide" data-title="Before you start"><div class="eyebrow">Instructor note</div><h2>Before you start</h2><p class="note"><b>You need a Claude account with Claude Code access.</b> Usage limits apply; focused sessions and <code>/clear</code> between tasks keep usage reasonable.</p><ul class="plain"><li>Windows users: work inside WSL 2 (Ubuntu); the course's commands are written for a Bash shell.</li><li>The course follows the Claude Code documentation as of December 2026 but has not been run end to end; the starter code was not compiled in this form. Fixing the first build error with Claude is a good first exercise.</li><li>Claude Code updates often: if a command differs, check <code>/help</code> and the official docs.</li><li>Never paste an employer's code, credentials or customer data into an AI tool. Practise on Team Tasks.</li></ul></section><section class="slide" data-title="NotebookLM"><div class="eyebrow">07-notebooklm-prompts.md</div><h2>Theory in NotebookLM</h2><div class="cols"><div style="display:grid;gap:16px"><ol class="steps"><li><div>Upload <code>01-background.md</code>; add <code>04-examples.md</code> for prompts marked “+ labs”.</div></li><li><div>Open <code>07-notebooklm-prompts.md</code>; each prompt names the sections to focus on.</div></li><li><div>Paste a prompt into the Studio output's Customize box and pick the settings it lists.</div></li></ol><div class="prompt"><div class="row"><span class="eyebrow">Shared audience line</span><button type="button" data-copy="p-ai">Copy prompt</button></div><q id="p-ai">Audience: experienced back-end, front-end and full-stack developers and QA engineers who want to work effectively with an AI coding agent and show that skill in job interviews. Stay strictly within the source.</q></div></div><div class="tbl"><table><thead><tr><th>Part</th><th>Sections</th></tr></thead><tbody><tr><td>Why now, how agents work</td><td>§1–§3</td></tr><tr><td>Workflow and context engineering</td><td>§4–§6</td></tr><tr><td>Testing, BDD, debugging, review (+ labs)</td><td>§7–§10</td></tr><tr><td>CI, security, adoption, job search</td><td>§11–§14</td></tr><tr><td>Course-wide: quiz, flashcards, mind map</td><td>All</td></tr></tbody></table></div></div></section><section class="slide" data-title="Where this course fits"><div class="eyebrow">The series</div><h2>Where this course fits</h2><div class="series"><div class="here"><span class="tag">Start here · you are here</span><h3>AI-Assisted Development</h3><p>For developers and QA engineers; no DevOps background needed.</p></div><div class=""><span class="tag">Alongside</span><h3>SSE overview and IPSec VPN</h3><p>Network security concepts and labs.</p></div><div class=""><span class="tag">Platform track</span><h3>Terragrunt → GitHub Actions</h3><p>Infrastructure as code and CI/CD, then Argo (planned).</p></div></div><p class="muted">The platform courses use the same working style: they were written with Claude following the repository's CLAUDE.md.</p></section>
+</main>
+<footer><div class="progress"><i></i></div><nav class="nav" aria-label="Slides">
+<button type="button" id="prev" class="step" aria-label="Previous slide">←</button><span class="count"></span>
+<button type="button" id="next" class="step" aria-label="Next slide">→</button><span class="title"></span>
+<span class="muted mono hint" style="font-size:12px">← → keys · swipe</span></nav></footer>
+<div class="outline" id="outline" hidden><div class="box" role="dialog" aria-label="Contents"></div></div>
+<script>
+{
+  const slides=[...document.querySelectorAll('.slide')], body=document.body;
+  const count=document.querySelector('.count'), title=document.querySelector('.nav .title'), bar=document.querySelector('.progress i');
+  const stage=document.querySelector('.stage'), ol=document.getElementById('outline'), list=ol.querySelector('.box');
+  let i=0;
+  slides.forEach((s,n)=>{const b=document.createElement('button');b.type='button';
+    const sp=document.createElement('span');sp.textContent=n+1;b.append(sp,document.createTextNode(s.dataset.title));
+    b.onclick=()=>{ol.hidden=true;go(n)};list.appendChild(b)});
+  function go(n,noHash){i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+    [...list.children].forEach((b,k)=>b.setAttribute('aria-current',k===i));
+    count.textContent=(i+1)+' / '+slides.length; title.textContent=slides[i].dataset.title;
+    bar.style.width=((i+1)/slides.length*100)+'%';
+    if(body.classList.contains('all')) slides[i].scrollIntoView({block:'start'}); else stage.scrollTop=0;
+    if(!noHash){try{history.replaceState(null,'','#s'+(i+1))}catch(e){}}}
+  const fromHash=()=>{const m=/^#s(\d+)$/.exec(location.hash);go(m?parseInt(m[1],10)-1:0,true)};
+  document.getElementById('prev').onclick=()=>go(i-1);
+  document.getElementById('next').onclick=()=>go(i+1);
+  document.getElementById('open-outline').onclick=()=>{ol.hidden=false;list.querySelector('[aria-current="true"]')?.focus()};
+  ol.addEventListener('click',e=>{if(e.target===ol)ol.hidden=true});
+  const modeBtn=document.getElementById('mode');
+  const setMode=all=>{body.classList.toggle('all',all);modeBtn.textContent=all?'Slides':'Read all';
+    try{localStorage.setItem('deck-mode',all?'all':'slides')}catch(e){} go(i,true)};
+  modeBtn.onclick=()=>setMode(!body.classList.contains('all'));
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){ol.hidden=true;return}
+    if(!ol.hidden)return;
+    const all=body.classList.contains('all');
+    if(['ArrowRight','PageDown',' '].includes(e.key)&&!all){e.preventDefault();go(i+1)}
+    else if(['ArrowLeft','PageUp'].includes(e.key)&&!all){e.preventDefault();go(i-1)}
+    else if(e.key==='Home')go(0); else if(e.key==='End')go(slides.length-1)});
+  let x0=null;
+  stage.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+  stage.addEventListener('touchend',e=>{if(x0===null||body.classList.contains('all'))return;const dx=e.changedTouches[0].clientX-x0;
+    if(Math.abs(dx)>60)go(i+(dx<0?1:-1));x0=null},{passive:true});
+  const sel=id=>{const r=document.createRange();r.selectNodeContents(document.getElementById(id));const s=getSelection();s.removeAllRanges();s.addRange(r)};
+  document.querySelectorAll('[data-copy]').forEach(b=>{b.onclick=()=>{
+    const t=document.getElementById(b.dataset.copy).textContent;
+    const done=()=>{b.textContent='Copied';setTimeout(()=>{b.textContent='Copy prompt'},1600)};
+    try{navigator.clipboard.writeText(t).then(done,()=>sel(b.dataset.copy))}catch(e){sel(b.dataset.copy)}}});
+  window.addEventListener('hashchange',fromHash);
+  let saved=null;try{saved=localStorage.getItem('deck-mode')}catch(e){}
+  if(saved==='all'){body.classList.add('all');modeBtn.textContent='Slides'}
+  fromHash();
+}
+</script>
+</body></html>

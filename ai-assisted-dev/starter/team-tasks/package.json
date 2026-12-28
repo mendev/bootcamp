@@ -1,0 +1,12 @@
+{
+  "name": "team-tasks",
+  "private": true,
+  "type": "module",
+  "workspaces": ["api", "web", "e2e"],
+  "scripts": {
+    "dev": "npm run dev -w api & npm run dev -w web",
+    "test": "npm run test -w api && npm run test -w web",
+    "typecheck": "npm run typecheck -w api && npm run typecheck -w web",
+    "e2e": "npm run test -w e2e"
+  }
+}
