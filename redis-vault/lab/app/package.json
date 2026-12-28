@@ -1,0 +1,15 @@
+{
+  "name": "shop-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Redis + Vault course lab app: cache-aside over a slow fake database",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node src/server.ts",
+    "check": "node --check src/server.ts"
+  },
+  "dependencies": {
+    "redis": "^5.0.0"
+  }
+}

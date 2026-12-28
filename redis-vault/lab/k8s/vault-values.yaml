@@ -1,0 +1,12 @@
+# Vault in dev mode for the k3d part. LAB ONLY: in-memory storage, known root token,
+# no TLS. The compose lab covers Raft, unseal and audit; here the focus is Kubernetes.
+server:
+  image:
+    tag: "2.2.2"
+  dev:
+    enabled: true
+    devRootToken: "lab-only-root"
+injector:
+  enabled: true
+ui:
+  enabled: false

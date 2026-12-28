@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop-app
+  namespace: shop
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: shop-app
+  template:
+    metadata:
+      labels:
+        app: shop-app
+    spec:
+      serviceAccountName: shop
+      containers:
+        - name: app
+          image: shop-app:lab
+          imagePullPolicy: Never      # imported with k3d image import
+          env:
+            - { name: PORT, value: "3000" }
+            - { name: REDIS_URL, value: "redis://redis.shop.svc.cluster.local:6379" }
+            - { name: REDIS_USERNAME, value: shop }
+            - { name: SECRET_SOURCE, value: env }     # password from the VSO-synced Secret
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: shop-redis, key: password }
+            - { name: VAULT_ADDR, value: "http://vault.vault.svc.cluster.local:8200" }
+            - { name: VAULT_AUTH, value: kubernetes }  # own login, for Transit
+            - { name: VAULT_K8S_ROLE, value: shop }
+            - { name: VAULT_K8S_TOKEN_PATH, value: /var/run/secrets/vault/token }
+            - { name: TRANSIT_KEY, value: shop-pii }
+          ports:
+            - containerPort: 3000
+          readinessProbe:
+            httpGet: { path: /healthz, port: 3000 }
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 256Mi }
+          volumeMounts:
+            - name: vault-token
+              mountPath: /var/run/secrets/vault
+              readOnly: true
+      volumes:
+        # A service account token whose audience is "vault", as the Vault role requires
+        - name: vault-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  audience: vault
+                  expirationSeconds: 3600
+                  path: token
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shop-app
+  namespace: shop
+spec:
+  selector:
+    app: shop-app
+  ports:
+    - port: 80
+      targetPort: 3000

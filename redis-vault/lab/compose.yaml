@@ -1,0 +1,271 @@
+# Redis + Vault course lab. LAB ONLY: plain HTTP for Vault, lab passwords, no resource limits.
+# Default services: redis, vault. Other parts start with --profile <name>:
+#   app       the Shop API (developer track)
+#   agent     Vault Agent + the Shop API reading secrets through it
+#   tls       Redis with TLS certificates issued by Vault PKI, and the app over TLS
+#   sentinel  primary + 2 replicas + 3 sentinels
+#   cluster   6-node Redis Cluster
+#   vault-ha  3-node Vault Raft cluster with transit auto-unseal
+name: rv-lab
+
+x-redis-image: &redis-image redis:8.10
+x-vault-image: &vault-image hashicorp/vault:2.2.2
+
+services:
+  # ---------- core ----------
+  redis:
+    image: *redis-image
+    command: ["sh", "/opt/lab/start.sh"]
+    environment:
+      REDIS_OPS_PASSWORD: ${REDIS_OPS_PASSWORD:?set in .env}
+      REDIS_APP_PASSWORD: ${REDIS_APP_PASSWORD:?set in .env}
+      REDIS_EXTRA_ARGS: ${REDIS_EXTRA_ARGS:-}
+    volumes:
+      - ./redis:/opt/lab:ro
+      - redis-data:/data
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli --no-auth-warning --user ops --pass \"$$REDIS_OPS_PASSWORD\" ping | grep -q PONG"]
+      interval: 5s
+      retries: 10
+
+  vault:
+    image: *vault-image
+    command: ["server"]
+    environment:
+      SKIP_SETCAP: "1"
+    volumes:
+      - ./vault:/vault/config:ro
+      - vault-data:/vault/file
+      - vault-logs:/vault/logs
+    ports:
+      - "127.0.0.1:8200:8200"
+
+  # ---------- developer track ----------
+  app:
+    profiles: ["app"]
+    build: ./app
+    environment:
+      PORT: "3000"
+      REDIS_URL: redis://redis:6379
+      REDIS_USERNAME: shop
+      SECRET_SOURCE: vault          # read the Redis password from Vault KV
+      VAULT_ADDR: http://vault:8200
+      VAULT_AUTH: approle
+      VAULT_ROLE_ID_FILE: /secrets/role-id
+      VAULT_SECRET_ID_FILE: /secrets/secret-id
+      VAULT_KV_MOUNT: secret
+      VAULT_KV_PATH: shop/redis
+      TRANSIT_KEY: shop-pii
+    volumes:
+      - ./.secrets/approle:/secrets:ro
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  vault-agent:
+    profiles: ["agent"]
+    image: *vault-image
+    command: ["agent", "-config=/agent/agent.hcl"]
+    environment:
+      SKIP_SETCAP: "1"
+    volumes:
+      - ./agent:/agent:ro
+      - ./.secrets/approle:/secrets:ro
+      - agent-rendered:/rendered
+
+  app-agent:
+    profiles: ["agent"]
+    build: ./app
+    environment:
+      PORT: "3000"
+      REDIS_URL: redis://redis:6379
+      REDIS_USERNAME: shop
+      SECRET_SOURCE: file           # Vault Agent renders the password into this file
+      REDIS_PASSWORD_FILE: /rendered/redis-password
+      VAULT_ADDR: http://vault-agent:8100   # Agent API proxy adds the token
+      VAULT_AUTH: none
+      TRANSIT_KEY: shop-pii
+    volumes:
+      - agent-rendered:/rendered:ro
+    ports:
+      - "127.0.0.1:3001:3000"
+    depends_on:
+      - vault-agent
+      - redis
+
+  # ---------- TLS (Vault PKI) ----------
+  redis-tls:
+    profiles: ["tls"]
+    image: *redis-image
+    command: ["sh", "/opt/lab/start.sh"]
+    environment:
+      REDIS_CONF: /opt/lab/redis-tls.conf
+      REDIS_OPS_PASSWORD: ${REDIS_OPS_PASSWORD:?set in .env}
+      REDIS_APP_PASSWORD: ${REDIS_APP_PASSWORD:?set in .env}
+    volumes:
+      - ./redis:/opt/lab:ro
+      - ./.secrets/tls:/tls:ro
+    ports:
+      - "127.0.0.1:6380:6380"
+
+  app-tls:
+    profiles: ["tls"]
+    build: ./app
+    environment:
+      PORT: "3000"
+      REDIS_URL: rediss://redis-tls:6380   # rediss = Redis over TLS
+      REDIS_CA_FILE: /tls/ca-chain.crt
+      REDIS_USERNAME: shop
+      SECRET_SOURCE: vault
+      VAULT_ADDR: http://vault:8200
+      VAULT_AUTH: approle
+      VAULT_ROLE_ID_FILE: /secrets/role-id
+      VAULT_SECRET_ID_FILE: /secrets/secret-id
+      TRANSIT_KEY: shop-pii
+    volumes:
+      - ./.secrets/approle:/secrets:ro
+      - ./.secrets/tls:/tls:ro
+    ports:
+      - "127.0.0.1:3002:3000"
+    depends_on: [redis-tls]
+
+  # ---------- Sentinel ----------
+  redis-s1:
+    profiles: ["sentinel"]
+    image: *redis-image
+    command: ["redis-server", "/opt/lab/redis.conf"]
+    volumes: ["./sentinel:/opt/lab:ro"]
+  redis-s2:
+    profiles: ["sentinel"]
+    image: *redis-image
+    command: ["redis-server", "/opt/lab/redis.conf", "--replicaof", "redis-s1", "6379"]
+    volumes: ["./sentinel:/opt/lab:ro"]
+    depends_on: [redis-s1]
+  redis-s3:
+    profiles: ["sentinel"]
+    image: *redis-image
+    command: ["redis-server", "/opt/lab/redis.conf", "--replicaof", "redis-s1", "6379"]
+    volumes: ["./sentinel:/opt/lab:ro"]
+    depends_on: [redis-s1]
+  sentinel-1: &sentinel
+    profiles: ["sentinel"]
+    image: *redis-image
+    # Sentinel rewrites its config file, so it runs from a writable copy.
+    command: ["sh", "-c", "cp /opt/lab/sentinel.conf /tmp/sentinel.conf && exec redis-sentinel /tmp/sentinel.conf"]
+    volumes: ["./sentinel:/opt/lab:ro"]
+    depends_on: [redis-s1, redis-s2, redis-s3]
+  sentinel-2: *sentinel
+  sentinel-3: *sentinel
+
+  # ---------- Cluster ----------
+  redis-c1: &cnode
+    profiles: ["cluster"]
+    image: *redis-image
+    command: ["redis-server", "/opt/lab/node.conf", "--cluster-announce-hostname", "redis-c1"]
+    volumes: ["./cluster:/opt/lab:ro"]
+    networks: { cluster: { ipv4_address: 10.250.1.11 } }
+  redis-c2:
+    <<: *cnode
+    command: ["redis-server", "/opt/lab/node.conf", "--cluster-announce-hostname", "redis-c2"]
+    networks: { cluster: { ipv4_address: 10.250.1.12 } }
+  redis-c3:
+    <<: *cnode
+    command: ["redis-server", "/opt/lab/node.conf", "--cluster-announce-hostname", "redis-c3"]
+    networks: { cluster: { ipv4_address: 10.250.1.13 } }
+  redis-c4:
+    <<: *cnode
+    command: ["redis-server", "/opt/lab/node.conf", "--cluster-announce-hostname", "redis-c4"]
+    networks: { cluster: { ipv4_address: 10.250.1.14 } }
+  redis-c5:
+    <<: *cnode
+    command: ["redis-server", "/opt/lab/node.conf", "--cluster-announce-hostname", "redis-c5"]
+    networks: { cluster: { ipv4_address: 10.250.1.15 } }
+  redis-c6:
+    <<: *cnode
+    command: ["redis-server", "/opt/lab/node.conf", "--cluster-announce-hostname", "redis-c6"]
+    networks: { cluster: { ipv4_address: 10.250.1.16 } }
+  cluster-create:
+    profiles: ["cluster"]
+    image: *redis-image
+    command: ["sh", "/opt/lab/create.sh"]
+    volumes: ["./cluster:/opt/lab:ro"]
+    networks: { cluster: { ipv4_address: 10.250.1.20 } }
+    depends_on: [redis-c1, redis-c2, redis-c3, redis-c4, redis-c5, redis-c6]
+
+  # ---------- Vault HA (Raft + transit auto-unseal) ----------
+  vault-unsealer:
+    profiles: ["vault-ha"]
+    image: *vault-image
+    # Dev mode keeps everything in memory. LAB ONLY: if this container restarts,
+    # the transit key is gone and the HA cluster can no longer unseal.
+    command: ["server", "-dev", "-dev-listen-address=0.0.0.0:8200"]
+    environment:
+      VAULT_DEV_ROOT_TOKEN_ID: lab-only-unsealer-root
+      SKIP_SETCAP: "1"
+  unsealer-setup:
+    profiles: ["vault-ha"]
+    image: *vault-image
+    entrypoint: ["sh", "/vault/config/unsealer-setup.sh"]
+    environment:
+      VAULT_ADDR: http://vault-unsealer:8200
+      VAULT_TOKEN: lab-only-unsealer-root
+    volumes: ["./vault-ha:/vault/config:ro"]
+    depends_on: [vault-unsealer]
+  vault-1: &vnode
+    profiles: ["vault-ha"]
+    image: *vault-image
+    command: ["server"]
+    environment: &vnode-env
+      SKIP_SETCAP: "1"
+      VAULT_TOKEN: lab-only-unsealer-root   # used by the transit seal only
+      VAULT_RAFT_NODE_ID: vault-1
+      VAULT_API_ADDR: http://vault-1:8200
+      VAULT_CLUSTER_ADDR: http://vault-1:8201
+    volumes:
+      - ./vault-ha:/vault/config:ro
+      - vault-1-data:/vault/file
+    ports: ["127.0.0.1:8210:8200"]
+    depends_on:
+      unsealer-setup:
+        condition: service_completed_successfully
+  vault-2:
+    <<: *vnode
+    environment:
+      <<: *vnode-env
+      VAULT_RAFT_NODE_ID: vault-2
+      VAULT_API_ADDR: http://vault-2:8200
+      VAULT_CLUSTER_ADDR: http://vault-2:8201
+    volumes:
+      - ./vault-ha:/vault/config:ro
+      - vault-2-data:/vault/file
+    ports: ["127.0.0.1:8220:8200"]
+  vault-3:
+    <<: *vnode
+    environment:
+      <<: *vnode-env
+      VAULT_RAFT_NODE_ID: vault-3
+      VAULT_API_ADDR: http://vault-3:8200
+      VAULT_CLUSTER_ADDR: http://vault-3:8201
+    volumes:
+      - ./vault-ha:/vault/config:ro
+      - vault-3-data:/vault/file
+    ports: ["127.0.0.1:8230:8200"]
+
+networks:
+  cluster:
+    ipam:
+      config:
+        - subnet: 10.250.1.0/24
+
+volumes:
+  redis-data:
+  vault-data:
+  vault-logs:
+  agent-rendered:
+  vault-1-data:
+  vault-2-data:
+  vault-3-data:

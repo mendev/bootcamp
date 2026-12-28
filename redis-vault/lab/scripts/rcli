@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# redis-cli as the "ops" user inside the core redis container. Example: scripts/rcli info memory
+cd "$(dirname "$0")/.." || exit 1
+tty=""; [ -t 0 ] || tty="-T"
+# shellcheck disable=SC2016
+exec docker compose exec $tty redis sh -c 'exec redis-cli --no-auth-warning --user ops --pass "$REDIS_OPS_PASSWORD" "$@"' sh "$@"
