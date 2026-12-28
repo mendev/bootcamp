@@ -543,7 +543,7 @@ In a **policy-based VPN**, the traffic selectors become **policies** in the kern
 
 ### 12.3 Route-based VPNs
 
-In a **route-based VPN**, the tunnel is represented by a **virtual interface** (Linux XFRM interface or VTI, Cisco tunnel interface, Juniper st0, AWS and Azure tunnels). The selectors are usually wide — `0.0.0.0/0` to `0.0.0.0/0` — and the **routing table** decides what goes into the tunnel.
+In a **route-based VPN**, the tunnel is represented by a **virtual interface** (Linux XFRM interface or VTI, Cisco tunnel interface, AWS and Azure tunnels). The selectors are usually wide — `0.0.0.0/0` to `0.0.0.0/0` — and the **routing table** decides what goes into the tunnel.
 
 - Adding a subnet means **adding a route**, not renegotiating.
 - **Dynamic routing** (BGP, OSPF) can run over the tunnel interface, giving automatic failover between tunnels. AWS Site-to-Site VPN, for example, provides **two tunnels** per connection and recommends BGP so traffic fails over when one tunnel goes down.
