@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Redis and Vault Course Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="A slide-deck guide to the Redis and HashiCorp Vault bootcamp course, with a developer track and an operations track. Slides on what you build, scope, modules, the 1.5-day path, six examples, drills, course decisions and NotebookLM prompts, or read them as one page. Also called a course overview or syllabus.">
+<meta name="description" content="Slide guide to the Redis and HashiCorp Vault course: tracks, lab, modules, path, examples, drills and decisions.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#f4f6f9;--surface:#ffffff;--fg:#141922;--muted:#586275;--line:#dce1e9;--code:#eceff4;--accent:#b4441c;--on-accent:#ffffff;
+--display:"Space Grotesk",system-ui,sans-serif;--body:"Inter",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0e1116;--surface:#161a21;--fg:#e6e9ef;--muted:#9aa3b3;--line:#2a313c;--code:#1c212a;--accent:#ff8a5c;--on-accent:#0e1116;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1116;--surface:#161a21;--fg:#e6e9ef;--muted:#9aa3b3;--line:#2a313c;--code:#1c212a;--accent:#ff8a5c;--on-accent:#0e1116;color-scheme:dark}
+html{height:100%;box-sizing:border-box}*,*::before,*::after{box-sizing:inherit}[hidden]{display:none!important}
+body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--body);display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.bar{display:flex;align-items:center;gap:12px;padding-block:12px;border-bottom:1px solid var(--line);max-width:1120px;width:100%;margin:0 auto}
+.bar .course{font:600 13px/1.2 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .course b{color:var(--accent);font-weight:600}
+button{font:500 14px var(--body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;min-height:36px}
+button:hover{border-color:var(--accent)}button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stage{overflow:auto;min-height:0;max-width:1120px;width:100%;margin:0 auto}
+.slide{display:none;padding-block:clamp(24px,5vh,56px);min-height:100%;flex-direction:column;justify-content:center;gap:22px}
+.slide.active{display:flex}body.all .slide{display:flex;min-height:auto;border-bottom:1px solid var(--line)}body.all .nav .step{visibility:hidden}
+.eyebrow{font:600 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1;overflow-wrap:break-word}
+h1{font-size:clamp(34px,6vw,64px);font-weight:700;letter-spacing:-.02em}h2{font-size:clamp(26px,3.6vw,40px);font-weight:600;letter-spacing:-.01em}h3{font-size:18px;font-weight:600}
+p{margin:0;max-width:68ch}.lead{font-size:clamp(17px,2vw,20px);color:var(--muted)}.muted{color:var(--muted)}
+code,.mono{font-family:var(--mono);font-size:.88em}p code,li code,td code{background:var(--code);padding:1px 5px;border-radius:4px}
+.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:32px;align-items:start}.cols>*{min-width:0}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0}
+.facts div{background:var(--surface);padding:12px 14px}.facts dt{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.facts dd{margin:2px 0 0;font-weight:500}
+pre{margin:0;background:var(--code);border-radius:10px;padding:16px 18px;overflow-x:auto;font:13px/1.55 var(--mono);color:var(--fg)}pre .c{color:var(--muted)}pre .a{color:var(--accent);font-weight:600}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;background:var(--code)}
+th,td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}td:first-child{white-space:nowrap;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.grid>div{border-top:2px solid var(--accent);padding-top:10px;min-width:0}.grid p{font-size:15px;color:var(--muted)}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:14px;align-items:start}
+ol.steps li::before{content:counter(s);font:700 15px/36px var(--display);text-align:center;width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--on-accent)}
+ol.steps li>div{padding-top:6px;min-width:0}
+ul.plain{margin:0;padding-left:20px;display:grid;gap:8px;max-width:72ch}ul.plain li::marker{color:var(--accent)}
+.prompt{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:14px 16px;display:grid;gap:10px}
+.prompt q{font-style:italic;quotes:none}.prompt .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.note{border-left:3px solid var(--accent);padding:4px 0 4px 16px;max-width:72ch}
+.series{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.series div{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--surface);display:grid;gap:6px;align-content:start;min-width:0}
+.series div.here{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.series .tag{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.series .here .tag{color:var(--accent)}.series p{font-size:14px;color:var(--muted)}
+.nav{display:flex;align-items:center;gap:10px;padding-block:10px 12px;border-top:1px solid var(--line);max-width:1120px;width:100%;margin:0 auto}
+.nav .count{font:500 13px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums;min-width:56px;text-align:center}
+.nav .title{flex:1;min-width:0;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.progress{height:3px;background:var(--line);border-radius:2px;overflow:hidden;max-width:1120px;width:100%;margin:0 auto}
+.progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.outline{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 70%,transparent);display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));z-index:20}
+.outline .box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;width:min(520px,100%);max-height:80vh;overflow:auto;display:grid;gap:4px}
+.outline .box button{text-align:left;border:0;display:flex;gap:12px}.outline .box button span{font-family:var(--mono);color:var(--muted);min-width:22px}
+.outline .box button[aria-current="true"]{color:var(--accent)}
+@media (max-width:760px){.cols{grid-template-columns:1fr}.nav .title,.nav .hint{display:none}.slide{justify-content:flex-start}}
+@media (max-width:420px){.facts{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<header class="bar"><div class="course"><b>Redis + Vault</b> · course guide</div>
+<button type="button" id="open-outline">Contents</button><button type="button" id="mode">Read all</button></header>
+<main class="stage">
+<section class="slide" data-title="Redis and HashiCorp Vault"><div class="eyebrow">Course guide</div><div class="cols"><div style="display:grid;gap:20px"><h1>Redis and HashiCorp Vault</h1><p class="lead">A short hands-on course: use Redis and Vault from an application, run both highly available, and secure Redis with Vault. One shared core, a Dev track and an Ops track.</p><dl class="facts"><div><dt>Duration</dt><dd>About 1.5 days part-time</dd></div><div><dt>Tracks</dt><dd>Dev · Ops · Both</dd></div><div><dt>Runs on</dt><dd>Your computer · Docker Compose, then k3d</dd></div><div><dt>Current as of</dt><dd>December 2026 · Redis 8.10 · Vault 2.2.2</dd></div></dl></div><pre>redis-vault/
+├── 00-README.md
+├── 01-background.md          <span class="c"># NotebookLM source</span>
+├── 02-lab-setup.md
+├── 03-how-tos.md             <span class="c"># A1–A6 + B1–B12</span>
+├── 04-examples.md            <span class="c"># 6 scenarios</span>
+├── 05-drills.md              <span class="c"># 11 drills + capstone</span>
+├── 06-solutions.md
+├── 07-notebooklm-prompts.md
+└── lab/                      <span class="c"># compose, configs, app, k8s</span></pre></div></section><section class="slide" data-title="Two tracks"><div class="eyebrow">Audience</div><h2>Two tracks, one core</h2><div class="tbl"><table><thead><tr><th>Track</th><th>For</th><th>Focus</th></tr></thead><tbody><tr><td>Dev</td><td>Developers and QA</td><td>Data types, caching patterns, reading secrets, Transit, rotation in code</td></tr><tr><td>Ops</td><td>DevOps, platform, SRE</td><td>ACLs, persistence and backups, Sentinel, Cluster, Raft HA, unseal, upgrades, audit</td></tr><tr><td>Both</td><td>Everyone</td><td>Foundation, Cluster, PKI and TLS, Vault Agent, Kubernetes with VSO</td></tr></tbody></table></div><p class="note">Prerequisites: a shell, Docker Compose and HTTP APIs. Kubernetes basics for the k3d part.</p></section><section class="slide" data-title="What you build"><div class="eyebrow">lab/</div><h2>What you build</h2><div class="cols"><pre>Shop API (TypeScript, Node 24)
+├── /products/:id   <span class="c"># cache-aside, lock, TTL jitter</span>
+├── /customers/:id  <span class="c"># e-mail encrypted by Transit</span>
+└── password        <span class="c"># from Vault (AppRole / Agent / VSO)</span>
+
+Around it
+├── Redis           <span class="c"># ACL users, RDB + AOF, 256 MB LRU</span>
+├── Vault           <span class="c"># Raft, Shamir unseal, audit</span>
+├── Sentinel        <span class="c"># 1 primary, 2 replicas, 3 sentinels</span>
+├── Cluster         <span class="c"># 3 primaries + 3 replicas</span>
+├── Vault HA        <span class="c"># 3 nodes, transit auto-unseal</span>
+├── Redis TLS       <span class="c"># certificates from Vault PKI</span>
+└── k3d             <span class="c"># Vault, VSO, Redis, the app</span></pre><ul class="plain"><li>Every part starts with one <code>docker compose --profile …</code> command.</li><li>Break things on purpose: freeze a primary, stop the Vault leader, lose quorum, let a certificate expire.</li><li>Then the same app on Kubernetes, with secrets synced by the Vault Secrets Operator.</li></ul></div></section><section class="slide" data-title="What the course covers"><div class="eyebrow">Scope</div><h2>What the course covers</h2><div class="grid"><div><h3>Redis basics</h3><p>Data types, atomic commands, expiry and eviction policies.</p></div><div><h3>Caching</h3><p>Cache-aside, invalidation, stampedes, hot and big keys.</p></div><div><h3>Redis HA</h3><p>Replication, Sentinel failover, Cluster hash slots and hash tags.</p></div><div><h3>Vault core</h3><p>Seal and unseal, tokens and leases, auth methods, policies, KV v2.</p></div><div><h3>PKI and Transit</h3><p>Short-lived certificates for Redis TLS; encryption as a service.</p></div><div><h3>Vault HA</h3><p>Raft clusters, auto-unseal, snapshots, quorum loss.</p></div><div><h3>Administration</h3><p>Monitoring, backups, ACL and policy hygiene, root tokens, upgrades, audit.</p></div><div><h3>Kubernetes</h3><p>Vault Secrets Operator, Agent Injector, Kubernetes auth.</p></div></div></section><section class="slide" data-title="The modules"><div class="eyebrow">Files</div><h2>The modules</h2><div class="tbl"><table><thead><tr><th>File</th><th>Module</th><th>Use it for</th></tr></thead><tbody><tr><td><code>01-background.md</code></td><td>Technical background</td><td>Redis §1–§9, Vault §10–§19, together §20–§21</td></tr><tr><td><code>02-lab-setup.md</code></td><td>Lab setup</td><td>Tools, versions, smoke test, troubleshooting</td></tr><tr><td><code>03-how-tos.md</code></td><td>How-tos</td><td>Part A foundation; 12 recipes marked by track</td></tr><tr><td><code>04-examples.md</code></td><td>Worked examples</td><td>6 scenarios with checks and discussion</td></tr><tr><td><code>05-drills.md</code></td><td>Learning tasks</td><td>11 drills with acceptance criteria, capstone</td></tr><tr><td><code>06-solutions.md</code></td><td>Model solutions</td><td>Commands, scripts, code</td></tr><tr><td><code>07-notebooklm-prompts.md</code></td><td>NotebookLM prompts</td><td>Per part and course-wide</td></tr></tbody></table></div></section><section class="slide" data-title="Suggested path"><div class="eyebrow">About 1.5 days part-time</div><h2>Suggested path</h2><div class="tbl"><table><thead><tr><th>Session</th><th>Shared</th><th>Dev track</th><th>Ops track</th></tr></thead><tbody><tr><td>1 · ≈3 h</td><td>Part I + II overviews; lab setup; A1–A6</td><td>—</td><td>—</td></tr><tr><td>2 · ≈3 h</td><td>—</td><td>B1, B8, B9; Example 1; Drills 1–3</td><td>B2–B4, B6; Examples 2, 4; Drills 4, 5, 7</td></tr><tr><td>3 · ≈3 h</td><td>B5, B7, B11; Examples 3, 5, 6</td><td>Drills 6, 8, 9, 11</td><td>B10; Drills 6, 9, 10</td></tr></tbody></table></div></section><section class="slide" data-title="The six examples"><div class="eyebrow">04-examples.md</div><h2>The six examples</h2><div class="tbl"><table><thead><tr><th>#</th><th>Example</th><th>Track</th></tr></thead><tbody><tr><td>1</td><td>Stop a cache stampede and measure the hit ratio</td><td>Dev</td></tr><tr><td>2</td><td>Sentinel failover under load</td><td>Ops</td></tr><tr><td>3</td><td>Cluster: hash tags, resharding and a failed primary</td><td>Both</td></tr><tr><td>4</td><td>Vault Raft: lose the leader, lose quorum, restore a snapshot</td><td>Ops</td></tr><tr><td>5</td><td>Redis over TLS with short-lived certificates from Vault PKI</td><td>Both</td></tr><tr><td>6</td><td>Kubernetes: rotate the Redis password with VSO, encrypt with Transit</td><td>Both</td></tr></tbody></table></div></section><section class="slide" data-title="Drills"><div class="eyebrow">05-drills.md</div><h2>Drills</h2><div class="tbl"><table><thead><tr><th>#</th><th>Drill</th><th>Track</th><th>Level</th></tr></thead><tbody><tr><td>1</td><td>Session store</td><td>Both</td><td>★</td></tr><tr><td>2</td><td>Weekly leaderboard</td><td>Dev</td><td>★</td></tr><tr><td>3</td><td>Rate limiter in the Shop API</td><td>Dev</td><td>★★</td></tr><tr><td>4</td><td>A monitoring user for Redis</td><td>Ops</td><td>★★</td></tr><tr><td>5</td><td>Backup script and restore test</td><td>Ops</td><td>★★</td></tr><tr><td>6</td><td>Vault policy for a new service</td><td>Both</td><td>★★</td></tr><tr><td>7</td><td>Root token hygiene and rekey</td><td>Ops</td><td>★★</td></tr><tr><td>8</td><td>Secret ID with response wrapping</td><td>Both</td><td>★★</td></tr><tr><td>9</td><td>Rotate the Redis password without downtime</td><td>Both</td><td>★★★</td></tr><tr><td>10</td><td>Rolling Vault upgrade</td><td>Ops</td><td>★★★</td></tr><tr><td>11</td><td>Transit key rotation and rewrap</td><td>Dev</td><td>★★</td></tr><tr><td>C</td><td>Shop API on Sentinel + failover runbook</td><td>Both</td><td>★★★</td></tr></tbody></table></div></section><section class="slide" data-title="Course decisions"><div class="eyebrow">00-README.md</div><h2>Course decisions</h2><div class="tbl"><table><thead><tr><th>Decision</th><th>Choice</th></tr></thead><tbody><tr><td>Lab platform</td><td>Docker Compose, then k3d</td></tr><tr><td>Editions</td><td>Redis Open Source 8 · Vault Community Edition 2.2</td></tr><tr><td>Vault storage</td><td>Integrated Raft everywhere</td></tr><tr><td>Unseal</td><td>Shamir on one node; transit auto-unseal on the cluster</td></tr><tr><td>App</td><td>TypeScript on Node 24, node-redis 5, plain fetch for Vault</td></tr><tr><td>Kubernetes secrets</td><td>VSO first; Agent Injector for comparison</td></tr><tr><td>Not in depth</td><td>Dynamic Redis credentials; Valkey and OpenBao forks</td></tr></tbody></table></div></section><section class="slide" data-title="Before you start"><div class="eyebrow">Instructor note</div><h2>Before you start</h2><p class="note"><b>No cloud account and no cost.</b> Give the Docker VM 6 GB and run one profile at a time.</p><ul class="plain"><li>Vault 2.x changes the course relies on: no <code>IPC_LOCK</code> needed in containers (2.0.2), lowercased policy paths (2.1.2), <code>sudo</code> for auth tuning (2.2.0).</li><li>VSO 2.0 removed the <code>kube-rbac-proxy</code> sidecar; metrics now carry <code>container="manager"</code>.</li><li>Redis configs, the safe RDB restore, Sentinel, Cluster, TLS reload and the app's caching logic were tested; Vault, Compose as a whole and k3d were not run end to end. Expect small fixes on first run.</li><li>Everything in <code>lab/.secrets/</code> and every password in config files is lab only.</li></ul></section><section class="slide" data-title="NotebookLM"><div class="eyebrow">07-notebooklm-prompts.md</div><h2>Theory in NotebookLM</h2><div class="cols"><div style="display:grid;gap:16px"><ol class="steps"><li><div>Upload <code>01-background.md</code> (add <code>00-README.md</code> for the course structure).</div></li><li><div>Open <code>07-notebooklm-prompts.md</code>; prompts refer to sections as §N.</div></li><li><div>Paste a prompt into the Studio output's Customize box.</div></li></ol><div class="prompt"><div class="row"><span class="eyebrow">Shared audience line</span><button type="button" data-copy="p-rv">Copy prompt</button></div><q id="p-rv">Audience: experienced software engineers. Developers build services that use Redis and read secrets from Vault; operations engineers run both in production.</q></div></div><div class="tbl"><table><thead><tr><th>Part</th><th>Sections</th><th>Outputs</th></tr></thead><tbody><tr><td>Redis</td><td>§1–§9</td><td>Video, deep dive, slides</td></tr><tr><td>Vault</td><td>§10–§19</td><td>Video, deep dive, critique, slides</td></tr><tr><td>Together</td><td>§20–§21</td><td>Brief</td></tr><tr><td>Course-wide</td><td>All</td><td>Quiz, flashcards, mind map, infographic, reports</td></tr></tbody></table></div></div></section><section class="slide" data-title="Where this course fits"><div class="eyebrow">The series</div><h2>Where this course fits</h2><div class="series"><div class=""><span class="tag">Start here · developers</span><h3>AI-Assisted Development</h3><p>Same TypeScript style; then take this course&#x27;s Dev track.</p></div><div class="here"><span class="tag">You are here</span><h3>Redis and HashiCorp Vault</h3><p>No AWS needed; Dev and Ops tracks.</p></div><div class=""><span class="tag">Alongside</span><h3>SSE overview and IPSec VPN</h3><p>Network security concepts and labs.</p></div><div class=""><span class="tag">Platform track</span><h3>Terragrunt → GitHub Actions</h3><p>IaC and CI/CD with k3d and AWS, then Argo (planned).</p></div></div></section>
+</main>
+<footer><div class="progress"><i></i></div><nav class="nav" aria-label="Slides">
+<button type="button" id="prev" class="step" aria-label="Previous slide">←</button><span class="count"></span>
+<button type="button" id="next" class="step" aria-label="Next slide">→</button><span class="title"></span>
+<span class="muted mono hint" style="font-size:12px">← → keys · swipe</span></nav></footer>
+<div class="outline" id="outline" hidden><div class="box" role="dialog" aria-label="Contents"></div></div>
+<script>
+{
+  const slides=[...document.querySelectorAll('.slide')], body=document.body;
+  const count=document.querySelector('.count'), title=document.querySelector('.nav .title'), bar=document.querySelector('.progress i');
+  const stage=document.querySelector('.stage'), ol=document.getElementById('outline'), list=ol.querySelector('.box');
+  let i=0;
+  slides.forEach((s,n)=>{const b=document.createElement('button');b.type='button';
+    const sp=document.createElement('span');sp.textContent=n+1;b.append(sp,document.createTextNode(s.dataset.title));
+    b.onclick=()=>{ol.hidden=true;go(n)};list.appendChild(b)});
+  function go(n,noHash){i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+    [...list.children].forEach((b,k)=>b.setAttribute('aria-current',k===i));
+    count.textContent=(i+1)+' / '+slides.length; title.textContent=slides[i].dataset.title;
+    bar.style.width=((i+1)/slides.length*100)+'%';
+    if(body.classList.contains('all')) slides[i].scrollIntoView({block:'start'}); else stage.scrollTop=0;
+    if(!noHash){try{history.replaceState(null,'','#s'+(i+1))}catch(e){}}}
+  const fromHash=()=>{const m=/^#s(\d+)$/.exec(location.hash);go(m?parseInt(m[1],10)-1:0,true)};
+  document.getElementById('prev').onclick=()=>go(i-1);
+  document.getElementById('next').onclick=()=>go(i+1);
+  document.getElementById('open-outline').onclick=()=>{ol.hidden=false;list.querySelector('[aria-current="true"]')?.focus()};
+  ol.addEventListener('click',e=>{if(e.target===ol)ol.hidden=true});
+  const modeBtn=document.getElementById('mode');
+  const setMode=all=>{body.classList.toggle('all',all);modeBtn.textContent=all?'Slides':'Read all';
+    try{localStorage.setItem('deck-mode',all?'all':'slides')}catch(e){} go(i,true)};
+  modeBtn.onclick=()=>setMode(!body.classList.contains('all'));
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){ol.hidden=true;return}
+    if(!ol.hidden)return;
+    const all=body.classList.contains('all');
+    if(['ArrowRight','PageDown',' '].includes(e.key)&&!all){e.preventDefault();go(i+1)}
+    else if(['ArrowLeft','PageUp'].includes(e.key)&&!all){e.preventDefault();go(i-1)}
+    else if(e.key==='Home')go(0); else if(e.key==='End')go(slides.length-1)});
+  let x0=null;
+  stage.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+  stage.addEventListener('touchend',e=>{if(x0===null||body.classList.contains('all'))return;const dx=e.changedTouches[0].clientX-x0;
+    if(Math.abs(dx)>60)go(i+(dx<0?1:-1));x0=null},{passive:true});
+  const sel=id=>{const r=document.createRange();r.selectNodeContents(document.getElementById(id));const s=getSelection();s.removeAllRanges();s.addRange(r)};
+  document.querySelectorAll('[data-copy]').forEach(b=>{b.onclick=()=>{
+    const t=document.getElementById(b.dataset.copy).textContent;
+    const done=()=>{b.textContent='Copied';setTimeout(()=>{b.textContent='Copy prompt'},1600)};
+    try{navigator.clipboard.writeText(t).then(done,()=>sel(b.dataset.copy))}catch(e){sel(b.dataset.copy)}}});
+  window.addEventListener('hashchange',fromHash);
+  let saved=null;try{saved=localStorage.getItem('deck-mode')}catch(e){}
+  if(saved==='all'){body.classList.add('all');modeBtn.textContent='Slides'}
+  fromHash();
+}
+</script>
+</body></html>
